@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kırık Kalbin 💔</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #ffe6eb, #fdf2f8);
+      color: #111827;
+    }
+
+    .wrapper {
+      background: #ffffff;
+      padding: 28px 24px 30px;
+      border-radius: 24px;
+      box-shadow: 0 22px 45px rgba(15, 23, 42, 0.16);
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(248, 113, 113, 0.08);
+      color: #b91c1c;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 18px;
+    }
+
+    .canvas {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      background: radial-gradient(circle at top, #fee2e2, #fecaca);
+      box-shadow: inset 0 0 18px rgba(220, 38, 38, 0.25);
+      overflow: visible;
+    }
+
+    .piece {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: radial-gradient(circle at 30% 30%, #fecaca, #b91c1c);
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.4);
+      transform: translate(-50%, -50%);
+      transition: transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1),
+                  opacity 0.8s ease-out;
+    }
+
+    .full-heart {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 84px;
+      opacity: 0;
+      transform: scale(0.3);
+      pointer-events: none;
+      transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+      text-shadow: 0 8px 20px rgba(220, 38, 38, 0.5);
+    }
+
+    .full-heart.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #374151;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    button {
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ef4444, #fb7185);
+      color: white;
+      box-shadow: 0 10px 22px rgba(220, 38, 38, 0.5);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .note span {
+      font-weight: 600;
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="badge">from: <strong>ben</strong> to: <strong>aşkım</strong></div>
+
+    <div class="title">Kırık Kalbim</div>
+    <div class="subtitle">Bloklar bile düşüp kalp oluyor, yeter ki sen affet... 💔</div>
+
+    <div class="canvas" id="heartCanvas">
+      <div class="full-heart" id="fullHeart">❤️</div>
+    </div>
+
+    <p class="text">
+      Siteye girince kalp parçalar halinde düşüyor,
+      tıpkı yaptığım hatalar gibi...
+      
+      Ama içten içe tek isteğim, seninle birlikte
+      yeniden tam bir kalp olabilmek. 💗
+    </p>
+
+    <div class="btn-row">
+      <button class="btn-secondary" id="replayBtn">Tekrar İzle 🔁</button>
+      <button class="btn-primary" id="forgiveBtn">Beni Affet ❤️</button>
+    </div>
+
+    <p class="note">
+      <span>Not:</span> Yaptığım bütün mallıklar için özür dilerim... 🥺
+    </p>
+  </div>
+
+  <script>
+    const pattern = [
+      "..1111....1111..",
+      ".111111..111111.",
+      "1111111111111111",
+      "1111111111111111",
+      "1111111111111111",
+      ".11111111111111.",
+      "..111111111111..",
+      "...1111111111...",
+      "....11111111....",
+      ".....111111.....",
+      "......1111......",
+      ".......11......."
+    ];
+
+    const canvas = document.getElementById("heartCanvas");
+    const fullHeart = document.getElementById("fullHeart");
+    const forgiveBtn = document.getElementById("forgiveBtn");
+    const replayBtn = document.getElementById("replayBtn");
+
+    const pieceSize = 18;
+    let pieces = [];
+
+    function createPieces() {
+      // Eski parçaları temizle
+      pieces.forEach(p => p.remove());
+      pieces = [];
+      fullHeart.classList.remove("show");
+
+      const rows = pattern.length;
+      const cols = pattern[0].length;
+      const half = cols / 2;
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          if (pattern[row][col] === "1") {
+            const piece = document.createElement("div");
+            piece.className = "piece";
+
+            const finalX = (col - cols / 2) * pieceSize;
+            const finalY = (row - rows / 2) * pieceSize;
+
+            const side = col < half ? "left" : "right";
+            piece.dataset.finalX = finalX;
+            piece.dataset.finalY = finalY;
+            piece.dataset.side = side;
+
+            const startX = (Math.random() * 480) - 240;
+            const startY = - (Math.random() * 260 + 140);
+            const startRot = Math.random() * 80 - 40;
+
+            piece.style.transform =
+              `translate(${startX}px, ${startY}px) rotate(${startRot}deg)`;
+
+            canvas.appendChild(piece);
+            pieces.push(piece);
+          }
+        }
+      }
+
+      // Animasyon: yukarıdan düşüp kırık kalp olsun
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          pieces.forEach(piece => {
+            const x = parseFloat(piece.dataset.finalX);
+            const y = parseFloat(piece.dataset.finalY);
+            const side = piece.dataset.side;
+
+            const crackOffset = side === "left" ? -10 : 10;
+            const tilt = side === "left" ? -10 : 10;
+
+            piece.style.transform =
+              `translate(${x + crackOffset}px, ${y}px) rotate(${tilt}deg)`;
+            piece.style.opacity = 1;
+          });
+        }, 60);
+      });
+    }
+
+    function healHeart() {
+      forgiveBtn.disabled = true;
+      replayBtn.disabled = true;
+      forgiveBtn.textContent = "Teşekkür ederim ❤️";
+
+      pieces.forEach((piece, index) => {
+        const delay = index * 15;
+        setTimeout(() => {
+          const x = parseFloat(piece.dataset.finalX);
+          const y = parseFloat(piece.dataset.finalY);
+          piece.style.transform =
+            `translate(${x}px, ${y + 60}px) scale(0.3) rotate(0deg)`;
+          piece.style.opacity = 0;
+        }, delay);
+      });
+
+      setTimeout(() => {
+        fullHeart.classList.add("show");
+      }, 900);
+
+      setTimeout(() => {
+        replayBtn.disabled = false;
+      }, 1400);
+    }
+
+    function replay() {
+      forgiveBtn.disabled = false;
+      forgiveBtn.textContent = "Beni Affet ❤️";
+      createPieces();
+    }
+
+    forgiveBtn.addEventListener("click", healHeart);
+    replayBtn.addEventListener("click", replay);
+
+    createPieces();
+  </script>
+</body>
+</html>
